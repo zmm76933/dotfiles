@@ -1266,6 +1266,8 @@ Once loaded, mu4e-org re-registers the real handler through
           (:maildir "/Sent"    :key ?s)
           (:maildir "/Drafts"  :key ?d)
           (:maildir "/Archive" :key ?a)
+          (:maildir "/Zabbix"  :key ?z)
+          (:maildir "/Backlog" :key ?b)
           (:maildir "/Trash"   :key ?t)))
   ;; the headers to show in the headers list -- a pair of a field
   ;; and its width, with `nil' meaning 'unlimited'
