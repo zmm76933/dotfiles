@@ -382,10 +382,17 @@
   :hook
   (minibuffer-inactive-mode-hook . (lambda ()
                                      (let ((clipbord (gui-selection-value)))
-                                       (unless (null clipbord)
-                                         (setq kill-ring (cons clipbord kill-ring))
+                                       ;; emacs-mac はクリップボードに画像(TIFF等)があると
+                                       ;; (文字列 画像付き文字列) のリストを返す。リストや
+                                       ;; 画像付き文字列を積むと s-replace のエラー表示で
+                                       ;; 画像データ丸ごとが *Messages* に出力され固まるため、
+                                       ;; 先頭の文字列だけをテキスト属性なしで積む。
+                                       (when (consp clipbord)
+                                         (setq clipbord (car clipbord)))
+                                       (when (stringp clipbord)
+                                         (setq kill-ring (cons (substring-no-properties clipbord) kill-ring))
                                          (setq kill-ring-yank-pointer kill-ring)))
-                                     (unless (null kill-ring)
+                                     (when (stringp (car kill-ring))
                                        (unless (null kill-ring-yank-pointer)
                                          (let ((a (s-replace "\\" "/" (car kill-ring)))
                                                (number 0))
@@ -1096,6 +1103,27 @@ https://github.com/minad/consult/wiki#toggle-preview-during-active-completion-se
         (find-file (assoc-default selected files)))))
   )
 
+;; image-mode の "Invalid image specification" エラーが画像データ丸ごとを
+;; *Messages* に出力し、consult 実行時(ウィンドウ構成変更時)に固まる対策。
+;; エラーを抑止し、発生状況を ~/.cache/emacs/image-error.log に記録する。
+(with-eval-after-load 'image-mode
+  (defun my:image-error-guard (orig &rest args)
+    "image-mode の巨大なエラー表示で固まるのを防ぎ、発生状況を記録する。"
+    (condition-case err
+        (apply orig args)
+      (error
+       (let ((line (format "[%s] buffer=%S file=%S mode=%S cmd=%S err=%S\n"
+                           (format-time-string "%F %T")
+                           (buffer-name) buffer-file-name major-mode this-command
+                           (truncate-string-to-width (error-message-string err) 120))))
+         (with-temp-buffer
+           (insert line)
+           (write-region nil nil "~/.cache/emacs/image-error.log" t 'silent)))
+       (message "[image error suppressed in %s]" (buffer-name))
+       nil)))
+  (dolist (f '(image--window-state-change image-fit-to-window))
+    (advice-add f :around #'my:image-error-guard)))
+
 (leaf consult-dir
   :ensure t
   :bind
@@ -1108,9 +1136,39 @@ https://github.com/minad/consult/wiki#toggle-preview-during-active-completion-se
   )
 
 (leaf orderless
+  :emacs>= 29.1
+  :if (executable-find "cmigemo")
   :ensure t
+  :defun (migemo-get-pattern . migemo)
   :custom
-  (completion-styles . '(orderless))
+  ((completion-styles . '(orderless basic))
+   (completion-category-overrides
+    . '((file (styles orderless+migemo partial-completion))
+        (buffer (styles orderless+migemo))
+        (unicode-name (styles orderless+migemo))
+        (kill-ring (styles orderless+migemo))
+        (eglot (styles orderless))
+        (eglot-capf (styles orderless))
+        ;; consult with migemo
+        (consult-location (styles orderless+migemo)) ; consult-line
+        (consult-multi (styles orderless+migemo))    ; consult-buffer
+        ))
+   )
+  ;;  ------------------------------------------------------------------------
+  :config
+  (defun orderless-migemo (component)
+    "Orderless に migemo を追加"
+    (let ((pattern (migemo-get-pattern component)))
+      (condition-case nil
+          (progn (string-match-p pattern "") pattern)
+        (invalid-regexp nil))))
+  (eval-when-compile (require 'orderless nil 'noerr))
+  (orderless-define-completion-style orderless+migemo
+    (orderless-matching-styles
+     '(orderless-literal
+       orderless-regexp
+       orderless-initialism
+       orderless-migemo)))
   )
 
 (leaf marginalia
@@ -1263,11 +1321,13 @@ Once loaded, mu4e-org re-registers the real handler through
   (setq mu4e-maildir-shortcuts
         '(
           (:maildir "/Inbox"   :key ?i)
+          (:maildir "/Zabbix"  :key ?z)
+          (:maildir "/Backlog" :key ?b)
+          (:maildir "/NWTM"    :key ?n)
+          (:maildir "/JPCERT"  :key ?j)
           (:maildir "/Sent"    :key ?s)
           (:maildir "/Drafts"  :key ?d)
           (:maildir "/Archive" :key ?a)
-          (:maildir "/Zabbix"  :key ?z)
-          (:maildir "/Backlog" :key ?b)
           (:maildir "/Trash"   :key ?t)))
   ;; the headers to show in the headers list -- a pair of a field
   ;; and its width, with `nil' meaning 'unlimited'
