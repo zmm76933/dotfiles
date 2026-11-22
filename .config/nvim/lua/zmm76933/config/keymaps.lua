@@ -17,24 +17,24 @@ keymap.set("n", "<Leader>O", "O<Esc>^Da", opts)
 
 -- Toggle inlay hints
 keymap.set("n", "<leader>i", function()
-	-- require("zmm76933.lsp").toggleInlayHints()
+  -- require("zmm76933.lsp").toggleInlayHints()
 end)
 
 -- Yank current file path
 keymap.set("n", "<leader>yf", function()
-	require("zmm76933.utils.editor").yank_relative_path_with_line()
+  require("zmm76933.utils.editor").yank_relative_path_with_line()
 end, { desc = "Yank relative path with line number" })
 
 keymap.set("n", "<leader>yp", function()
-	require("zmm76933.utils.editor").yank_absolute_path_with_line()
+  require("zmm76933.utils.editor").yank_absolute_path_with_line()
 end, { desc = "Yank absolute path with line number" })
 
 keymap.set("v", "<leader>cc", ":<C-u>lua require('zmm76933.utils.editor').copy_as_codeblock()<CR>")
 
 keymap.set("n", "<leader>j", function()
-	require("zmm76933.utils.editor").open_package_json()
+  require("zmm76933.utils.editor").open_package_json()
 end, { desc = "Open package.json in floating window" })
 
 keymap.set("n", "<leader>bd", function()
-	require("zmm76933.utils.editor").delete_hidden_buffers()
+  require("zmm76933.utils.editor").delete_hidden_buffers()
 end, { desc = "Delete hidden buffers" })
