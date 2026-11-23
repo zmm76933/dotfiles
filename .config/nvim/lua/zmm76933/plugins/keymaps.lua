@@ -85,7 +85,7 @@ map({
     mode = "i",
   },
   {
-    "<M-j",
+    "<M-j>",
     function()
       vim.diagnostic.jump({ count = 1, float = true })
     end,

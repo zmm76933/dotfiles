@@ -55,7 +55,20 @@ require("blink.cmp").setup({
 
   keymap = {
     preset = "enter",
-    ["c-y"] = { "select_and_accept" },
+    ["<C-y>"] = { "select_and_accept" },
+    ["<C-u>"] = { "scroll_documentation_up", "fallback" },
+    ["<C-d>"] = { "scroll_documentation_down", "fallback" },
+    ["<Tab>"] = {
+      function(cmp)
+        if cmp.snippet_active() then
+          return cmp.snippet_forward()
+        else
+          return cmp.select_and_accept()
+        end
+      end,
+      "fallback",
+    },
+    ["<S-Tab>"] = { "snippet_backward", "fallback" },
   },
 
   appearance = {
