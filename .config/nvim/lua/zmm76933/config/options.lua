@@ -39,6 +39,7 @@ vim.opt.undodir = vim.fn.expand("~/.cache/nvim/undodir") -- Undo directory
 vim.opt.updatetime = 300 -- Faster completion
 vim.opt.timeoutlen = 500 -- Key timeout duration
 vim.opt.ttimeoutlen = 0 -- Key code timeout
+vim.opt.exrc = true -- Load a trusted .nvim.lua from the current directory
 
 -- Behavior settings
 vim.opt.iskeyword:append("-") -- Treat dash as part of word
@@ -46,6 +47,8 @@ vim.opt.path:append("**") -- Include subdirectories in search
 vim.opt.wildignore:append({ "*/node_modules/*" }) -- Ignore node_modules
 vim.opt.mouse = "" -- Disable mouse support
 vim.opt.clipboard:append("unnamedplus") -- Use system clipboard
+vim.opt.messagesopt:append("timeout:5000") -- Message time out
+vim.opt.messagesopt:append("maxheight:50") --- Message height
 
 -- Cursor settings
 vim.opt.guicursor =
@@ -107,9 +110,8 @@ require("vim._core.ui2").enable({
       wmsg = "msg",
       typed_cmd = "cmd",
     },
-    cmd = { height = 0.5 },
     dialog = { height = 0.5 },
-    msg = { height = 0.3, timeout = 5000 },
+    msg = { height = 0.3 },
     pager = { height = 0.5 },
   },
 })
