@@ -17,6 +17,15 @@ function cdv
     end
 end
 
+function cdp
+    set -l root (git rev-parse --show-toplevel 2>/dev/null)
+    if test -z "$root"
+        echo "cdp: not inside a git repository" >&2
+        return 1
+    end
+    cd $root
+end
+
 function ssh
     if test -n "$TMUX"
         set -l pane_id (tmux display -p '#{pane_id}')
