@@ -1136,39 +1136,38 @@ https://github.com/minad/consult/wiki#toggle-preview-during-active-completion-se
   )
 
 (leaf orderless
-  :emacs>= 29.1
-  :if (executable-find "cmigemo")
+  :require t
   :ensure t
-  :defun (migemo-get-pattern . migemo)
-  :custom
-  ((completion-styles . '(orderless basic))
-   (completion-category-overrides
-    . '((file (styles orderless+migemo partial-completion))
-        (buffer (styles orderless+migemo))
-        (unicode-name (styles orderless+migemo))
-        (kill-ring (styles orderless+migemo))
-        (eglot (styles orderless))
-        (eglot-capf (styles orderless))
-        ;; consult with migemo
-        (consult-location (styles orderless+migemo)) ; consult-line
-        (consult-multi (styles orderless+migemo))    ; consult-buffer
-        ))
-   )
-  ;;  ------------------------------------------------------------------------
-  :config
+  :init
   (defun orderless-migemo (component)
-    "Orderless に migemo を追加"
     (let ((pattern (migemo-get-pattern component)))
       (condition-case nil
           (progn (string-match-p pattern "") pattern)
         (invalid-regexp nil))))
-  (eval-when-compile (require 'orderless nil 'noerr))
-  (orderless-define-completion-style orderless+migemo
-    (orderless-matching-styles
-     '(orderless-literal
-       orderless-regexp
-       orderless-initialism
-       orderless-migemo)))
+  :config
+  (orderless-define-completion-style orderless-default-style
+    (orderless-matching-styles '(orderless-literal
+                                 orderless-regexp)))
+  (orderless-define-completion-style orderless-migemo-style
+    (orderless-matching-styles '(orderless-literal
+                                 orderless-regexp
+                                 orderless-migemo)))
+  (orderless-define-completion-style orderless-initialism-style
+    (orderless-matching-styles '(orderless-initialism
+                                 orderless-literal)))
+  (setq completion-category-overrides
+        '((command (styles orderless-initialism-style))
+          (file (styles orderless-migemo-style))
+          (buffer (styles orderless-migemo-style))
+          (symbol (styles orderless-default-style))
+          (consult-location (styles orderless-migemo-style))
+          (consult-multi (styles orderless-migemo-style))
+          (org-roam-node (styles orderless-migemo-style))
+          (unicode-name (styles orderless-migemo-style))
+          (variable (styles orderless-default-style))))
+  (setq orderless-matching-styles '(orderless-literal orderless-regexp orderless-migemo))
+  :custom
+  (completion-styles . '(orderless))
   )
 
 (leaf marginalia
@@ -1432,6 +1431,7 @@ Once loaded, mu4e-org re-registers the real handler through
   (eval-when-compile (require 'evil nil t))
   :init
   (setq evil-want-keybinding nil
+        evil-search-module 'evil-search
         evil-want-minibuffer nil
         evil-mode-line-format 'after
         evil-want-C-u-scroll t
