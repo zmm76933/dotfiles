@@ -1369,6 +1369,9 @@ Once loaded, mu4e-org re-registers the real handler through
   (setq mu4e-headers-results-limit 1000)
   ;; attempt to show images when viewing messages
   (setq mu4e-view-show-images t)
+  ;; multipart/alternative では text/plain を優先表示する
+  ;; (HTML パートは添付として残るので、必要なら開ける)
+  (setq mm-discouraged-alternatives '("text/html" "text/richtext"))
   ;; Update process warnings
   (setq mu4e-index-update-error-warning nil)
 
