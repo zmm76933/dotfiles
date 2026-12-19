@@ -26,9 +26,14 @@ function cdp
     cd $root
 end
 
+function cpwd
+    printf '%s' (string replace -r "^$HOME" '~' -- $PWD) | pbcopy
+end
+
 function ssh
-    if test -n "$TMUX"
+    if test -n "$TMUX"; and not set -q CLAUDECODE
         set -l pane_id (tmux display -p '#{pane_id}')
+        set -lx SSH_PANE_COLOR 1
         command ssh $argv
         tmux select-pane -t $pane_id -P default
     else
